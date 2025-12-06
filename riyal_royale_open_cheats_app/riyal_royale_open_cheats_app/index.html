@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Riyal Royale — Casino • Markets • Bets • Arcade</title>
+<style>
+  :root{
+    --bg:#0e1322; --card:#141a2f; --card2:#0f1530; --border:#2a3359; --fg:#e7efff;
+    --acc:#6ae3ff; --acc2:#ff7bd3; --good:#2ecc71; --warn:#ffd45c; --bad:#ff4b4b; --shadow:rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1000px 680px at 12% 8%, #141935, var(--bg));color:var(--fg);font-family:system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+  header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border);background:linear-gradient(180deg,#121734,#0e1227);position:sticky;top:0;z-index:20;box-shadow:0 10px 30px var(--shadow)}
+  .brand{font-weight:800;letter-spacing:.5px}
+  .pill{background:rgba(255,255,255,.08);padding:6px 10px;border-radius:20px;border:1px solid rgba(255,255,255,.15)}
+  .balance{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  nav{display:flex;gap:8px;padding:10px 18px;border-bottom:1px solid var(--border);background:#0f1429;position:sticky;top:58px;z-index:19;flex-wrap:wrap}
+  .tab{padding:8px 12px;border-radius:10px;cursor:pointer;border:1px solid transparent;transition:150ms;display:inline-block}
+  .tab:hover{border-color:var(--border);background:#121a35}
+  .tab.active{border-color:var(--acc);background:#121a35}
+  main{padding:18px;display:grid;gap:18px}
+  .panel{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;box-shadow:0 10px 30px var(--shadow)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .grid{display:grid;gap:12px}
+  .grid2{grid-template-columns:1fr 1fr}.grid3{grid-template-columns:repeat(3,1fr)}
+  .table{width:100%;border-collapse:collapse}
+  .table th,.table td{border:1px solid var(--border);padding:8px;text-align:left}
+  button,select,input{background:#202747;color:var(--fg);border:1px solid #2f3763;border-radius:10px;padding:8px 10px;font-size:14px}
+  button:hover{filter:brightness(1.08)} button:active{transform:translateY(1px)}
+  .kbd{background:rgba(255,255,255,.08);border:1px solid #384070;padding:2px 6px;border-radius:6px;font-size:12px}
+  .msg{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:rgba(20,25,40,.85);border:1px solid var(--border);padding:10px 16px;border-radius:12px;display:none;z-index:9999}
+
+  /* Mini casino visuals */
+  .slot{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:16px;background:var(--card2);border:1px solid var(--border);border-radius:14px}
+  .reel{height:90px;background:#0c1022;border:1px solid #252c54;border-radius:10px;display:grid;place-items:center;font-size:26px;font-weight:700}
+  .cards{display:flex;gap:10px;flex-wrap:wrap}
+  .card{width:56px;height:84px;border-radius:8px;border:1px solid #384070;background:#0c1022;display:grid;place-items:center;font-weight:800;font-size:18px}
+
+  /* Stocks flash */
+  .up{color:#2ecc71!important}.down{color:#ff4b4b!important}
+  @keyframes rrUp{from{background:rgba(46,204,113,.18)}to{background:transparent}}
+  @keyframes rrDn{from{background:rgba(255,75,75,.18)}to{background:transparent}}
+  .flash-up{animation:rrUp .9s ease-out}.flash-down{animation:rrDn .9s ease-out}
+
+  /* Arcade cabinet */
+  .cabinet{position:relative;width:min(520px,96%);margin:auto;background:linear-gradient(180deg,#070b19,#0a0f26);border:1px solid #334;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.05)}
+  .marquee{height:54px;background:linear-gradient(90deg,#ff7bd3,#ffd45c,#6ae3ff);display:flex;align-items:center;justify-content:center;font-weight:900;letter-spacing:1px;border-bottom:1px solid #334;border-top-left-radius:16px;border-top-right-radius:16px}
+  .screen{height:230px;background:#02060f;border:1px solid #243; margin:10px;border-radius:10px;display:grid;place-items:center;position:relative;overflow:hidden}
+  .bezel{position:absolute;inset:0;box-shadow:inset 0 0 40px rgba(0,0,0,.8)}
+  .controls{display:flex;justify-content:center;gap:18px;padding:12px 0 20px}
+  .stick{width:70px;height:70px;background:#151b32;border:1px solid #334;border-radius:50%;position:relative;box-shadow:inset 0 4px 10px rgba(0,0,0,.6)}
+  .ball{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:34px;height:34px;background:#e33;border-radius:50%;box-shadow:inset -3px -5px 10px rgba(0,0,0,.5), 0 4px 10px rgba(0,0,0,.4)}
+  .button{width:50px;height:50px;background:#27c75b;border-radius:50%;border:1px solid #2b5;box-shadow:inset 0 -8px 12px rgba(0,0,0,.45),0 4px 10px rgba(0,0,0,.35)}
+  .button.red{background:#e33;border-color:#a00}
+  .ticket{position:absolute;right:10px;top:10px;background:#202747;border:1px solid #2f3763;border-radius:8px;padding:6px 10px}
+</style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0e1322">
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  });
+}
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault(); deferredPrompt = e;
+  const btn = document.getElementById('installBtn'); if (btn) btn.style.display = 'inline-flex';
+});
+async function rrInstall() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  const btn = document.getElementById('installBtn'); if (btn) btn.style.display = 'none';
+}
+document.addEventListener('click', (e)=>{ if(e.target && e.target.id==='installBtn'){ rrInstall(); }});
+</script>
+</head>
+<body>
+<header>
+  <div class="brand">Riyal Royale</div>
+  <div class="balance">
+    <div class="pill">Balance: <span id="bal">10,000</span></div>
+    <div class="pill">Vault: <span id="vault">0</span></div>
+    <div class="pill">Streak: <span id="streak">0</span></div>
+    <div class="pill">Level: <span id="lvl">1</span></div>
+    <div class="pill">Net worth: <span id="net">10,000</span></div>
+    <button id="installBtn" class="pill" style="display:none">Install App</button>
+  </div>
+</header>
+
+<nav id="tabs">
+  <div class="tab active" data-tab="slots">Slots</div>
+  <div class="tab" data-tab="wheel">Wheel</div>
+  <div class="tab" data-tab="blackjack">Blackjack</div>
+  <div class="tab" data-tab="coinflip">Coin flip</div>
+  <div class="tab" data-tab="roulette">Mini roulette</div>
+  <div class="tab" data-tab="dice">Dice</div>
+  <div class="tab" data-tab="stocks">Stocks</div>
+  <div class="tab" data-tab="forex">Currencies</div>
+  <div class="tab" data-tab="market">Marketplace</div>
+  <div class="tab" data-tab="bank">Bank</div>
+  <div class="tab" data-tab="soccer">Soccer Bets</div>
+  <div class="tab" data-tab="arcade">Arcade</div>
+  <div class="tab" data-tab="jobs">Jobs & Quests</div>
+  <div class="tab" data-tab="cheats">Cheats</div>
+  <div class="tab" data-tab="dev">Dev</div>
+</nav>
+
+<main>
+  <!-- Slots -->
+  <section class="panel" id="tab-slots">
+    <h2>Slots</h2>
+    <div class="row">
+      <label>Bet:</label>
+      <select id="slotBet"><option>10</option><option>50</option><option>100</option><option>500</option><option>1000</option></select>
+      <button id="slotSpin" class="pill">Spin</button>
+      <button id="slotAuto" class="pill">Auto x25</button>
+      <span id="slotRig" class="kbd">Rig: OFF</span>
+    </div>
+    <div class="slot"><div class="reel" id="r1">🍒</div><div class="reel" id="r2">🍋</div><div class="reel" id="r3">🔔</div></div>
+    <p id="slotMsg">Triple match wins; pairs pay small.</p>
+  </section>
+
+  <!-- Wheel -->
+  <section class="panel" id="tab-wheel" style="display:none;">
+    <h2>Prize wheel</h2>
+    <div class="row">
+      <label>Bet:</label>
+      <select id="wheelBet"><option>50</option><option>100</option><option>250</option><option>500</option></select>
+      <button id="wheelSpin" class="pill">Spin wheel</button>
+      <span id="wheelRig" class="kbd">Rig: OFF</span>
+    </div>
+    <div id="wheelViz" style="width:240px;height:240px;border-radius:50%;margin:10px auto;background:conic-gradient(#ffd45c 0 20%, #66ff99 20% 30%, #6ae3ff 30% 45%, #ff7bd3 45% 55%, #ff4b4b 55% 65%, #cfe1ff 65% 80%, #b8ffcc 80% 90%, #ffd7ad 90% 100%);border:6px solid #252c54;position:relative;box-shadow:0 8px 22px rgba(0,0,0,.45)"></div>
+    <p id="wheelMsg">Green/Blue win, Pink mystery, Red loss.</p>
+  </section>
+
+  <!-- Blackjack -->
+  <section class="panel" id="tab-blackjack" style="display:none;">
+    <h2>Blackjack (lite)</h2>
+    <div class="row">
+      <label>Bet:</label>
+      <select id="bjBet"><option>25</option><option>100</option><option>250</option><option>500</option></select>
+      <button id="bjDeal" class="pill">Deal</button>
+      <span id="bjRig" class="kbd">Rig: OFF</span>
+    </div>
+    <div class="grid grid2">
+      <div><h3>Your hand</h3><div class="cards" id="bjPlayer"></div><p id="bjPlayerScore">Score: 0</p><div class="row"><button id="bjHit">Hit</button><button id="bjStand">Stand</button></div></div>
+      <div><h3>Dealer</h3><div class="cards" id="bjDealer"></div><p id="bjDealerScore">Score: ?</p></div>
+    </div>
+    <p id="bjMsg">Press Deal.</p>
+  </section>
+
+  <!-- Coin Flip -->
+  <section class="panel" id="tab-coinflip" style="display:none;">
+    <h2>Coin flip</h2>
+    <div class="row">
+      <label>Bet:</label>
+      <select id="cfBet"><option>10</option><option>50</option><option>100</option><option>500</option><option>1000</option></select>
+      <select id="cfPick"><option value="H">Heads</option><option value="T">Tails</option></select>
+      <button id="cfFlip" class="pill">Flip</button>
+      <span id="cfRig" class="kbd">Rig: OFF</span>
+    </div>
+    <p id="cfMsg">Win 1.9x.</p>
+  </section>
+
+  <!-- Mini Roulette -->
+  <section class="panel" id="tab-roulette" style="display:none;">
+    <h2>Mini roulette</h2>
+    <div class="row">
+      <label>Bet:</label>
+      <select id="ruBet"><option>25</option><option>100</option><option>250</option><option>500</option></select>
+      <input id="ruNumber" type="number" min="0" max="11" placeholder="0–11"/>
+      <button id="ruSpin" class="pill">Spin</button>
+      <span id="ruRig" class="kbd">Rig: OFF</span>
+    </div>
+    <p id="ruMsg">0=green, 1–10 black, 11 red; pick pays 10x.</p>
+  </section>
+
+  <!-- Dice -->
+  <section class="panel" id="tab-dice" style="display:none;">
+    <h2>High-roll dice</h2>
+    <div class="row">
+      <label>Bet:</label>
+      <select id="diBet"><option>25</option><option>100</option><option>250</option><option>500</option></select>
+      <button id="diRoll" class="pill">Roll</button>
+      <span id="diRig" class="kbd">Rig: OFF</span>
+    </div>
+    <p id="diMsg">Roll 2d6 vs House. Win 1.8x.</p>
+  </section>
+
+  <!-- Stocks -->
+  <section class="panel" id="tab-stocks" style="display:none;">
+    <h2>Fake stock market</h2>
+    <p>Updates every <b>2.5s</b>. Green = up, Red = down.</p>
+    <div class="row">
+      <select id="stockSel">
+        <option>ARAMCO</option><option>AAPL</option><option>TSLA</option><option>NVDA</option><option>META</option><option>MSFT</option><option>AMZN</option><option>GOOG</option><option>TSM</option><option>OXY</option><option>GOLD</option><option>OIL</option><option>BTC</option>
+      </select>
+      <input id="stockAmt" type="number" placeholder="Shares" min="1"/>
+      <button id="buyStock" class="pill">Buy</button>
+      <button id="sellStock" class="pill">Sell</button>
+      <span id="stockRig" class="kbd">Rig: OFF</span>
+    </div>
+    <table class="table">
+      <thead><tr><th>Ticker</th><th>Price</th><th>Δ%</th><th>Owned</th><th>Value</th></tr></thead>
+      <tbody id="stockRows"></tbody>
+    </table>
+    <p id="stockMsg">Portfolio value: 0</p>
+  </section>
+
+  <!-- Forex -->
+  <section class="panel" id="tab-forex" style="display:none;">
+    <h2>Fake currency exchange</h2>
+    <p>Rates jiggle every 5s.</p>
+    <div class="row">
+      <select id="fxSel"><option>USD</option><option>EUR</option><option>BTC</option></select>
+      <input id="fxAmt" type="number" placeholder="Amount" min="0.0001" step="0.0001"/>
+      <button id="fxBuy" class="pill">Buy</button>
+      <button id="fxSell" class="pill">Sell</button>
+      <span id="fxRig" class="kbd">Rig: OFF</span>
+    </div>
+    <table class="table"><thead><tr><th>Currency</th><th>Rate</th><th>Owned</th><th>Value</th></tr></thead><tbody id="fxRows"></tbody></table>
+    <p id="fxMsg">FX portfolio value: 0</p>
+  </section>
+
+  <!-- Marketplace -->
+  <section class="panel" id="tab-market" style="display:none;">
+    <h2>Marketplace</h2>
+    <div class="row">
+      <select id="itemSel"></select>
+      <button id="buyItem" class="pill">Buy</button>
+      <button id="sellItem" class="pill">Sell selected</button>
+      <span id="marketRig" class="kbd">Rig: OFF</span>
+    </div>
+    <div class="grid grid2">
+      <div class="panel"><h3>Owned</h3><ul id="invList"></ul><p id="invMsg">Inventory empty</p></div>
+      <div class="panel"><h3>Catalog</h3><table class="table"><thead><tr><th>Item</th><th>Base</th><th>Trend</th></tr></thead><tbody id="catalogRows"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- Bank -->
+  <section class="panel" id="tab-bank" style="display:none;">
+    <h2>Bank & business</h2>
+    <div class="grid grid3">
+      <div class="panel"><h3>Daily bonus</h3><p>Claim once per reload: 500.</p><button id="dailyBtn" class="pill">Claim</button></div>
+      <div class="panel"><h3>Vault & interest</h3><div class="row"><input id="xferAmt" type="number" placeholder="Amount"/><button id="xferToVault">To vault</button><button id="xferToBal">To balance</button></div><div class="row"><label>Interest %</label><input id="intRate" type="number" value="2"/><button id="intApply">Apply interest</button></div></div>
+      <div class="panel"><h3>Business</h3><div class="row"><select id="bizSel"><option value="Cafe">Open Café (50k, 1.5k/day)</option><option value="Factory">Buy Factory (250k, 9k/day)</option><option value="App">Launch App (100k, 3.5k/day)</option></select><button id="bizBuy" class="pill">Buy</button><button id="bizCollect" class="pill">Collect</button></div><ul id="bizList"></ul></div>
+    </div>
+  </section>
+
+  <!-- Soccer Bets -->
+  <section class="panel" id="tab-soccer" style="display:none;">
+    <h2>Soccer betting</h2>
+    <p>Fictional odds • Settles automatically.</p>
+    <div class="row"><button id="sbRefresh" class="pill">Refresh fixtures</button><span id="sbClock" class="kbd">Next settle: —</span></div>
+    <table class="table">
+      <thead><tr><th>Match</th><th>1</th><th>X</th><th>2</th><th>Bet</th><th>Slip</th></tr></thead>
+      <tbody id="sbRows"></tbody>
+    </table>
+    <p id="sbMsg">Place singles; cash-out before settle at 85% of current return.</p>
+  </section>
+
+  <!-- Arcade -->
+  <section class="panel" id="tab-arcade" style="display:none;">
+    <h2>Arcade</h2>
+    <div class="cabinet">
+      <div class="marquee">RETRO BLITZ</div>
+      <div class="screen" id="arcScreen">
+        <div class="ticket">🎟 Tickets: <b id="tickets">0</b></div>
+        <canvas id="arcCanvas" width="440" height="200" style="image-rendering:pixelated"></canvas>
+        <div class="bezel"></div>
+      </div>
+      <div class="controls">
+        <div class="stick"><div class="ball"></div></div>
+        <div class="button" id="arcStart" title="Start"></div>
+        <div class="button red" id="arcHit" title="Hit"></div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:10px;">
+      <button id="cashTickets" class="pill">Cash 10 tickets → 250</button>
+      <span class="kbd">Tip: press “Hit” when marker is in green zone.</span>
+    </div>
+  </section>
+
+  <!-- Jobs & Quests -->
+  <section class="panel" id="tab-jobs" style="display:none;">
+    <h2>Jobs & quests</h2>
+    <div class="grid grid3">
+      <div class="panel"><h3>Tap job</h3><p>Spam click for 5s.</p><div class="row"><button id="jobTap" class="pill">Start</button><span id="jobTapLbl" class="kbd">Ready</span></div></div>
+      <div class="panel"><h3>Delivery</h3><p>Wait timer; return to collect.</p><div class="row"><button id="jobDeliv" class="pill">Send (2m → 2k)</button><span id="jobDelivLbl" class="kbd">Idle</span></div></div>
+      <div class="panel"><h3>Survey</h3><p>Quick 30s.</p><div class="row"><button id="jobSurvey" class="pill">Begin</button><span id="jobSurveyLbl" class="kbd">Waiting</span></div></div>
+    </div>
+  </section>
+
+  <!-- Cheats -->
+  <section class="panel" id="tab-cheats" style="display:none;">
+    <h2>Cheat menu</h2>
+    <div class="grid grid2">
+      <div class="panel">
+        <h3>Balance & boosts</h3>
+        <div class="row"><input id="setBal" type="number" placeholder="Set balance"/><button id="setBalBtn" class="pill">Set</button></div>
+        <div class="row"><label>Win multiplier</label><input id="mulInput" type="number" value="1" step="0.1"/><button id="mulBtn">Apply</button></div>
+        <div class="row"><button id="add1k" class="pill">+1k</button><button id="add10k" class="pill">+10k</button><button id="add100k" class="pill">+100k</button><button id="infMoney" class="pill">∞ Money</button><button id="clearDebt" class="pill">Clear losses</button></div>
+      </div>
+      <div class="panel">
+        <h3>Rig systems</h3>
+        <div class="row"><button id="rigSlots" class="pill">Slots</button><button id="rigWheel" class="pill">Wheel</button><button id="rigBJ" class="pill">BJ</button><button id="rigCF" class="pill">Coin</button><button id="rigRU" class="pill">Roulette</button><button id="rigDI" class="pill">Dice</button><button id="rigStocks" class="pill">Stocks</button><button id="rigFX" class="pill">FX</button><button id="rigMarket" class="pill">Market</button></div>
+        <div class="row"><button id="forceMoon" class="pill">MOON</button><button id="forceCrash" class="pill">CRASH</button></div>
+      </div>
+      <div class="panel"><h3>Save / load</h3><div class="row"><button id="saveBtn" class="pill">Save</button><button id="loadBtn" class="pill">Load</button><button id="resetBtn" class="pill">Reset</button></div></div>
+    </div>
+  </section>
+
+  <!-- Dev -->
+  <section class="panel" id="tab-dev" style="display:none;">
+    <h2>Dev</h2>
+    <div class="grid grid2">
+      <div class="panel"><h3>Economy</h3><div class="row"><label>RTP%</label><input id="rtp" type="number" value="96"/><button id="rtpApply">Apply</button><button id="simHappy" class="pill">Happy (2x)</button><button id="simStorm" class="pill">Cold (0.5x)</button><button id="simNormal" class="pill">Normal</button></div></div>
+      <div class="panel"><h3>Info</h3><p>Cheats/Dev are public in this build.</p></div>
+    </div>
+  </section>
+</main>
+
+<div class="msg" id="msg">Message</div>
+
+<script>
+(() => {
+  // ===== helpers / state =====
+  const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+  const fmt=n=>Number(n||0).toLocaleString('en-US');
+  const toastEl=$('#msg'); let toast_t=0; const toast=(t,sec=2.2)=>{toastEl.textContent=t;toastEl.style.display='block';toast_t=sec}; const tframe=dt=>{if(toast_t>0){toast_t-=dt;if(toast_t<=0){toastEl.style.display='none'}}};
+
+  // ===== HUD =====
+  let balance=10000,vault=0,streak=0,level=1,totalLoss=0,totalWin=0,globalMul=1,rtp=0.96;
+  const updateHUD=()=>{ $('#bal').textContent=fmt(balance); $('#vault').textContent=fmt(vault); $('#streak').textContent=streak; $('#lvl').textContent=level; $('#net').textContent=fmt(balance+holdingsValue()) };
+
+  // ===== economy containers =====
+  const catalog=[{id:'Car-A',name:'Sport Car',base:50000,trend:1},{id:'Car-B',name:'SUV',base:80000,trend:1},{id:'House-A',name:'Starter House',base:250000,trend:1},{id:'House-B',name:'Villa',base:900000,trend:1},{id:'Phone',name:'Phone',base:5000,trend:1},{id:'Watch',name:'Luxury Watch',base:20000,trend:1},{id:'PC',name:'Gaming PC',base:12000,trend:1},{id:'Yacht',name:'Yacht',base:3000000,trend:1}];
+  const inventory=[]; const businesses=[];
+  const fx={USD:{rate:375,owned:0},EUR:{rate:410,owned:0},BTC:{rate:10000000,owned:0}}; // rate*100
+  const stocks={
+    ARAMCO:{price:33,chg:0,owned:0}, AAPL:{price:190,chg:0,owned:0}, TSLA:{price:210,chg:0,owned:0},
+    NVDA:{price:950,chg:0,owned:0}, META:{price:480,chg:0,owned:0}, MSFT:{price:420,chg:0,owned:0},
+    AMZN:{price:175,chg:0,owned:0}, GOOG:{price:160,chg:0,owned:0}, TSM:{price:140,chg:0,owned:0},
+    OXY:{price:64,chg:0,owned:0}, GOLD:{price:250,chg:0,owned:0}, OIL:{price:80,chg:0,owned:0}, BTC:{price:100000,chg:0,owned:0}
+  };
+  function holdingsValue(){ let s=0; Object.values(stocks).forEach(o=>s+=o.price*o.owned); Object.values(fx).forEach(o=>s+=(o.rate/100)*o.owned); inventory.forEach(it=>s+=Math.round(it.base*it.trend)); businesses.forEach(b=>s+=b.cost); return s+vault }
+
+  // ===== tabs (no locking) =====
+  const tabs=$$('#tabs .tab'); tabs.forEach(t=>t.addEventListener('click',()=>{ tabs.forEach(x=>x.classList.remove('active')); t.classList.add('active'); $$('main > section.panel').forEach(sec=>sec.style.display='none'); $('#tab-'+t.dataset.tab).style.display='block'; }));
+
+  // ===== save/load/reset =====
+  function saveState(){ const data={balance,vault,streak,level,totalLoss,totalWin,globalMul,rtp,stocks,fx,inventory,businesses}; localStorage.setItem('RR_SAVE',JSON.stringify(data)); toast('Saved') }
+  function loadState(){ const s=localStorage.getItem('RR_SAVE'); if(!s) return toast('No save'); const d=JSON.parse(s); Object.assign({balance,vault,streak,level,totalLoss,totalWin,globalMul,rtp},d); Object.keys(stocks).forEach(k=>Object.assign(stocks[k], d.stocks?.[k]||{})); Object.keys(fx).forEach(k=>Object.assign(fx[k], d.fx?.[k]||{})); inventory.length=0; inventory.push(...(d.inventory||[])); businesses.length=0; businesses.push(...(d.businesses||[])); renderAll(); updateHUD(); toast('Loaded') }
+  function resetState(){ balance=10000;vault=0;streak=0;level=1;totalLoss=0;totalWin=0;globalMul=1;rtp=0.96; Object.values(stocks).forEach(o=>{o.owned=0;o.chg=0}); Object.values(fx).forEach(o=>o.owned=0); inventory.length=0; businesses.length=0; renderAll(); updateHUD(); toast('Reset') }
+
+  // ===== cheats =====
+  function bindCheats(){
+    const Q=id=>document.getElementById(id);
+    Q('setBalBtn').onclick=()=>{ const v=Number(Q('setBal').value||0); balance=Math.max(0,v); updateHUD(); toast('Balance set') };
+    Q('mulBtn').onclick=()=>{ globalMul=Number(Q('mulInput').value||1); toast('Multiplier x'+globalMul) };
+    Q('add1k').onclick=()=>{ balance+=1000; updateHUD() };
+    Q('add10k').onclick=()=>{ balance+=10000; updateHUD() };
+    Q('add100k').onclick=()=>{ balance+=100000; updateHUD() };
+    Q('infMoney').onclick=()=>{ balance=1e15; updateHUD(); toast('∞ money on') };
+    Q('clearDebt').onclick=()=>{ totalLoss=0; toast('Losses cleared') };
+
+    let rigSlots=false,rigWheel=false,rigBJ=false,rigCF=false,rigRU=false,rigDI=false,rigStocks=false,rigFX=false,rigMarket=false;
+    Q('rigSlots').onclick=()=>{rigSlots=!rigSlots; $('#slotRig').textContent='Rig: '+(rigSlots?'ON':'OFF')};
+    Q('rigWheel').onclick=()=>{rigWheel=!rigWheel; $('#wheelRig').textContent='Rig: '+(rigWheel?'ON':'OFF')};
+    Q('rigBJ').onclick=()=>{rigBJ=!rigBJ; $('#bjRig').textContent='Rig: '+(rigBJ?'ON':'OFF')};
+    Q('rigCF').onclick=()=>{rigCF=!rigCF; $('#cfRig').textContent='Rig: '+(rigCF?'ON':'OFF')};
+    Q('rigRU').onclick=()=>{rigRU=!rigRU; $('#ruRig').textContent='Rig: '+(rigRU?'ON':'OFF')};
+    Q('rigDI').onclick=()=>{rigDI=!rigDI; $('#diRig').textContent='Rig: '+(rigDI?'ON':'OFF')};
+    Q('rigStocks').onclick=()=>{rigStocks=!rigStocks; $('#stockRig').textContent='Rig: '+(rigStocks?'ON':'OFF')};
+    Q('rigFX').onclick=()=>{rigFX=!rigFX; $('#fxRig').textContent='Rig: '+(rigFX?'ON':'OFF')};
+    Q('rigMarket').onclick=()=>{rigMarket=!rigMarket; $('#marketRig').textContent='Rig: '+(rigMarket?'ON':'OFF')};
+    Q('rtpApply').onclick=()=>{ rtp=Math.max(0,Math.min(1,(Number($('#rtp').value||96)/100))); toast('RTP '+Math.round(rtp*100)+'%') };
+    Q('simHappy').onclick=()=>{ globalMul*=2; toast('Happy hour x'+globalMul) };
+    Q('simStorm').onclick=()=>{ globalMul*=0.5; toast('Cold streak x'+globalMul) };
+    Q('simNormal').onclick=()=>{ globalMul=1; toast('Normalized') };
+
+    // expose toggles
+    window.__rig = { get slots(){return rigSlots}, get wheel(){return rigWheel}, get bj(){return rigBJ}, get cf(){return rigCF}, get ru(){return rigRU}, get di(){return rigDI}, get stocks(){return rigStocks}, get fx(){return rigFX}, get market(){return rigMarket} };
+
+    // wire save/load/reset
+    document.getElementById('saveBtn').onclick = saveState;
+    document.getElementById('loadBtn').onclick = loadState;
+    document.getElementById('resetBtn').onclick = resetState;
+  }
+
+  // ===== marketplace =====
+  const itemSel=$('#itemSel'),catalogRows=$('#catalogRows'),invList=$('#invList'),invMsg=$('#invMsg');
+  function renderCatalog(){ itemSel.innerHTML=''; catalogRows.innerHTML=''; catalog.forEach(it=>{ const price=Math.round(it.base*it.trend); const opt=document.createElement('option'); opt.value=it.id; opt.textContent=`${it.name} — ${fmt(price)}`; itemSel.appendChild(opt); const tr=document.createElement('tr'); tr.innerHTML=`<td>${it.name}</td><td>${fmt(price)}</td><td>${(it.trend*100).toFixed(0)}%</td>`; catalogRows.appendChild(tr); });}
+  function renderInventory(){ invList.innerHTML=''; if(inventory.length===0) invMsg.textContent='Inventory empty'; else invMsg.textContent=''; inventory.forEach((it,idx)=>{ const price=Math.round(it.base*it.trend); const li=document.createElement('li'); li.textContent=`${it.name} — ${fmt(price)}`; li.dataset.idx=idx; li.onclick=()=>{ invList.querySelectorAll('li').forEach(x=>x.style.border=''); li.style.border='1px solid #6ae3ff'; invList.dataset.selIdx=idx; }; invList.appendChild(li); });}
+  $('#buyItem').onclick=()=>{ const id=itemSel.value; const it=catalog.find(x=>x.id===id); const price=Math.round(it.base*it.trend); if(balance<price) return toast('Insufficient'); balance-=price; inventory.push({id:it.id,name:it.name,base:it.base,trend:it.trend}); renderInventory(); updateHUD(); toast('Bought '+it.name) };
+  $('#sellItem').onclick=()=>{ const idx=Number(invList.dataset.selIdx||-1); if(idx<0) return toast('Select item'); const it=inventory[idx]; const price=Math.round(it.base*it.trend*(window.__rig?.market?1.3:1)); balance+=price; inventory.splice(idx,1); renderInventory(); updateHUD(); toast('Sold '+fmt(price)) };
+  setInterval(()=>{ catalog.forEach(it=>{ const drift=(Math.random()-0.5)*0.03*(window.__rig?.market?3:1); it.trend=Math.max(0.5,Math.min(1.8,it.trend+drift)); }); renderCatalog(); renderInventory(); updateHUD(); },8000);
+  renderCatalog(); renderInventory();
+
+  // ===== bank & biz =====
+  let dailyClaimed=false;
+  $('#dailyBtn').onclick=()=>{ if(dailyClaimed) return toast('Already claimed'); balance+=500; dailyClaimed=true; updateHUD(); toast('+500') };
+  $('#xferToVault').onclick=()=>{ const amt=Number($('#xferAmt').value||0); if(amt<=0||amt>balance) return toast('Invalid'); balance-=amt; vault+=amt; updateHUD(); toast('→ Vault '+fmt(amt)) };
+  $('#xferToBal').onclick=()=>{ const amt=Number($('#xferAmt').value||0); if(amt<=0||amt>vault) return toast('Invalid'); vault-=amt; balance+=amt; updateHUD(); toast('→ Balance '+fmt(amt)) };
+  $('#intApply').onclick=()=>{ const rate=Number($('#intRate').value||0); const gain=Math.round(vault*(rate/100)); vault+=gain; updateHUD(); toast('Interest +'+fmt(gain)) };
+  const bizSel=$('#bizSel'),bizList=$('#bizList');
+  $('#bizBuy').onclick=()=>{ const v=bizSel.value; const conf=v==='Cafe'?{cost:50000,daily:1500}:v==='Factory'?{cost:250000,daily:9000}:{cost:100000,daily:3500}; if(balance<conf.cost) return toast('Insufficient'); balance-=conf.cost; businesses.push({name:v,cost:conf.cost,daily:conf.daily,accrued:0}); renderBiz(); updateHUD(); toast('Bought '+v) };
+  $('#bizCollect').onclick=()=>{ let income=0; businesses.forEach(b=>{ b.accrued+=b.daily; income+=b.daily; }); balance+=income; updateHUD(); renderBiz(); toast('Collected '+fmt(income)) };
+  function renderBiz(){ bizList.innerHTML=''; businesses.forEach(b=>{ const li=document.createElement('li'); li.textContent=`${b.name}: cost ${fmt(b.cost)}, daily ${fmt(b.daily)}, accrued ${fmt(b.accrued)}`; bizList.appendChild(li); }); }
+
+  // ===== stocks (2.5s move + color) =====
+  const stockRows=$('#stockRows'),stockMsg=$('#stockMsg'),lastPx=new Map();
+  function renderStocks(){ stockRows.innerHTML=''; let port=0; Object.entries(stocks).forEach(([t,o])=>{ port+=o.price*o.owned; const tr=document.createElement('tr'); tr.innerHTML=`<td>${t}</td><td class="px">${fmt(o.price)}</td><td class="chg">${(o.chg>=0?'+':'')+o.chg.toFixed(2)}%</td><td>${o.owned}</td><td>${fmt(Math.round(o.price*o.owned))}</td>`; stockRows.appendChild(tr); }); stockMsg.textContent='Portfolio value: '+fmt(Math.round(port)) }
+  function tickStocks(){ Object.values(stocks).forEach(o=>{ const vol=(window.__rig?.stocks?0.12:0.04); const d=(Math.random()-0.5)*vol; o.chg=d*100; o.price=Math.max(1,Math.round(o.price*(1+d))); }); // color/flash
+    [...stockRows.querySelectorAll('tr')].forEach(tr=>{ const t=tr.children[0].textContent.trim(); const pxEl=tr.querySelector('.px'), chEl=tr.querySelector('.chg'); const cur=stocks[t].price; const prev=lastPx.get(t); pxEl.textContent=fmt(cur); chEl.textContent=(stocks[t].chg>=0?'+':'')+stocks[t].chg.toFixed(2)+'%'; pxEl.classList.remove('up','down','flash-up','flash-down'); chEl.classList.remove('up','down','flash-up','flash-down'); if(prev!=null){ const dir=Math.sign(cur-prev); if(dir>0){ pxEl.classList.add('up','flash-up'); chEl.classList.add('up','flash-up'); } else if(dir<0){ pxEl.classList.add('down','flash-down'); chEl.classList.add('down','flash-down'); } } lastPx.set(t,cur); }); updateHUD(); }
+  setInterval(tickStocks,2500); renderStocks();
+  $('#buyStock').onclick=()=>{ const t=$('#stockSel').value, amt=Number($('#stockAmt').value||0); if(amt<=0) return toast('Enter shares'); const cost=Math.round(stocks[t].price*amt); if(balance<cost) return toast('Insufficient'); balance-=cost; stocks[t].owned+=amt; renderStocks(); updateHUD(); };
+  $('#sellStock').onclick=()=>{ const t=$('#stockSel').value, amt=Number($('#stockAmt').value||0); if(amt<=0||amt>stocks[t].owned) return toast('Invalid'); const gain=Math.round(stocks[t].price*amt); balance+=gain; stocks[t].owned-=amt; renderStocks(); updateHUD(); };
+  document.getElementById('forceMoon').addEventListener('click', ()=>{ Object.values(stocks).forEach(o=>{o.price=Math.round(o.price*1.8);o.chg=+80}); renderStocks(); updateHUD(); toast('MOON 🚀') });
+  document.getElementById('forceCrash').addEventListener('click', ()=>{ Object.values(stocks).forEach(o=>{o.price=Math.max(1,Math.round(o.price*0.5));o.chg=-50}); renderStocks(); updateHUD(); toast('CRASH 💥') });
+
+  // ===== FX =====
+  const fxRows=$('#fxRows');
+  function renderFX(){ fxRows.innerHTML=''; let port=0; Object.entries(fx).forEach(([k,o])=>{ port+=(o.rate/100)*o.owned; const tr=document.createElement('tr'); tr.innerHTML=`<td>${k}</td><td>${fmt(Math.round(o.rate/100))}</td><td>${o.owned}</td><td>${fmt(Math.round((o.rate/100)*o.owned))}</td>`; fxRows.appendChild(tr); }); $('#fxMsg').textContent='FX portfolio value: '+fmt(Math.round(port)) }
+  function tickFX(){ Object.values(fx).forEach(o=>{ const vol=(window.__rig?.fx?0.08:0.02); const d=(Math.random()-0.5)*vol; o.rate=Math.max(10,Math.round(o.rate*(1+d))); }); renderFX(); updateHUD(); }
+  setInterval(tickFX,5000); renderFX();
+  $('#fxBuy').onclick=()=>{ const k=$('#fxSel').value, amt=Number($('#fxAmt').value||0); if(amt<=0) return toast('Enter amount'); const cost=Math.round((fx[k].rate/100)*amt); if(balance<cost) return toast('Insufficient'); balance-=cost; fx[k].owned+=amt; renderFX(); updateHUD(); };
+  $('#fxSell').onclick=()=>{ const k=$('#fxSel').value, amt=Number($('#fxAmt').value||0); if(amt<=0||amt>fx[k].owned) return toast('Invalid'); const gain=Math.round((fx[k].rate/100)*amt); balance+=gain; fx[k].owned-=amt; renderFX(); updateHUD(); };
+
+  // ===== slots =====
+  const slotSy=['🍒','🍋','🔔','⭐','7️⃣','💎'], r1=$('#r1'),r2=$('#r2'),r3=$('#r3'); const slotBetSel=$('#slotBet'), slotMsg=$('#slotMsg');
+  const spinReel=()=>slotSy[Math.floor(Math.random()*slotSy.length)];
+  const spinRigged=()=>{ const c=Math.random()<0.6?'7️⃣':(Math.random()<0.5?'💎':spinReel()); return [c,c,c]; };
+  const slotPay=(a,b,c,bet)=>{ let w=0; if(a===b&&b===c){ const t={'🍒':2,'🍋':3,'🔔':5,'⭐':10,'7️⃣':25,'💎':50}; w=bet*(t[a]||1)} else if(a===b||b===c||a===c){ w=bet*1.5 } return Math.round(w*globalMul*(0.5+rtp/2)) };
+  function slotOnce(){ const bet=Number(slotBetSel.value); if(bet>balance) return toast('Insufficient'); balance-=bet; const reels=(window.__rig?.slots?spinRigged():[spinReel(),spinReel(),spinReel()]); [r1.textContent,r2.textContent,r3.textContent]=reels; const win=slotPay(...reels,bet); if(win>0){ balance+=win; totalWin+=win; streak++; slotMsg.textContent='Win '+fmt(win) } else { totalLoss+=bet; streak=0; slotMsg.textContent='No win' } level=1+Math.floor(totalWin/5000); updateHUD(); }
+  $('#slotSpin').onclick=slotOnce; $('#slotAuto').onclick=()=>{ for(let i=0;i<25;i++) slotOnce(); toast('Auto x25') };
+
+  // ===== wheel =====
+  const wheelBetSel=$('#wheelBet'), wheelMsg=$('#wheelMsg'), wheelSpinBtn=$('#wheelSpin'), wheelViz=$('#wheelViz'); let wheelAngle=0;
+  const wheelPay=(k,bet)=>{ let mul=0; if(k<20) mul=1; else if(k<30) mul=2; else if(k<45) mul=3; else if(k<55) mul=Math.random()*5; else if(k<65) mul=-1; else if(k<80) mul=.5; else if(k<90) mul=4; else mul=1.5; return Math.round(bet*mul*globalMul*(0.5+rtp/2)) };
+  const spinWheel=()=>{ const bet=Number(wheelBetSel.value); if(bet>balance) return toast('Insufficient'); balance-=bet; const k=(window.__rig?.wheel?85:Math.floor(Math.random()*100)); wheelAngle+=360*3+(k/100)*360; wheelViz.style.transition='transform 1.2s cubic-bezier(.21,.98,.6,.99)'; wheelViz.style.transform='rotate('+wheelAngle+'deg)'; setTimeout(()=>{ const win=wheelPay(k,bet); if(win>0){ balance+=win; totalWin+=win; streak++; wheelMsg.textContent='Win '+fmt(win)} else if(win<0){ totalLoss+=bet; streak=0; wheelMsg.textContent='Loss'} else { wheelMsg.textContent='No prize'; streak=0 } level=1+Math.floor(totalWin/5000); updateHUD(); },1250) };
+  wheelSpinBtn.onclick=spinWheel;
+
+  // ===== blackjack =====
+  const bjBetSel=$('#bjBet'), bjDealBtn=$('#bjDeal'), bjHitBtn=$('#bjHit'), bjStandBtn=$('#bjStand');
+  const bjPlayerEl=$('#bjPlayer'), bjDealerEl=$('#bjDealer'), bjPlayerScoreEl=$('#bjPlayerScore'), bjDealerScoreEl=$('#bjDealerScore'), bjMsg=$('#bjMsg');
+  const deck=['A','2','3','4','5','6','7','8','9','10','J','Q','K']; const drawCard=(rig=false)=>rig?(Math.random()<0.5?['10','J','Q','K'][Math.floor(Math.random()*4)]:'A'):deck[Math.floor(Math.random()*deck.length)];
+  const score=h=>{ let t=0,a=0; h.forEach(c=>{ if(c==='A'){t+=11;a++} else if(['J','Q','K'].includes(c)) t+=10; else t+=Number(c) }); while(t>21&&a>0){t-=10;a--} return t };
+  let playerHand=[], dealerHand=[], bjActive=false, bjBet=0;
+  const renderHands=()=>{ bjPlayerEl.innerHTML=''; bjDealerEl.innerHTML=''; playerHand.forEach(c=>{ const el=document.createElement('div'); el.className='card'; el.textContent=c; bjPlayerEl.appendChild(el) }); dealerHand.forEach((c,i)=>{ const el=document.createElement('div'); el.className='card'; el.textContent=(bjActive&&i===0)?'?':c; bjDealerEl.appendChild(el) }); bjPlayerScoreEl.textContent='Score: '+score(playerHand); bjDealerScoreEl.textContent='Score: '+(bjActive?'?':score(dealerHand)) };
+  bjDealBtn.onclick=()=>{ bjBet=Number(bjBetSel.value); if(bjBet>balance) return toast('Insufficient'); balance-=bjBet; bjActive=true; bjMsg.textContent='Playing…'; playerHand=[drawCard(window.__rig?.bj),drawCard(window.__rig?.bj)]; dealerHand=[drawCard(false),drawCard(false)]; renderHands(); if(score(playerHand)===21){ const win=Math.round(bjBet*1.5*globalMul*(0.5+rtp/2)); balance+=win; totalWin+=win; bjActive=false; streak++; bjMsg.textContent='Blackjack! '+fmt(win); renderHands(); updateHUD(); } };
+  bjHitBtn.onclick=()=>{ if(!bjActive) return; playerHand.push(drawCard(window.__rig?.bj)); renderHands(); const s=score(playerHand); if(s>21){ bjActive=false; totalLoss+=bjBet; streak=0; bjMsg.textContent='Bust!'; updateHUD(); } };
+  bjStandBtn.onclick=()=>{ if(!bjActive) return; bjActive=false; while(score(dealerHand)<17) dealerHand.push(drawCard(false)); const ps=score(playerHand), ds=score(dealerHand); renderHands(); if(ds>21||ps>ds){ const win=Math.round(bjBet*2*globalMul*(0.5+rtp/2)); balance+=win; totalWin+=win; streak++; bjMsg.textContent='You win '+fmt(win) } else if(ps===ds){ balance+=bjBet; bjMsg.textContent='Push.' } else { totalLoss+=bjBet; streak=0; bjMsg.textContent='Dealer wins.' } level=1+Math.floor(totalWin/5000); updateHUD(); };
+
+  // ===== coin flip =====
+  $('#cfFlip').onclick=()=>{ const bet=Number($('#cfBet').value); if(bet>balance) return toast('Insufficient'); balance-=bet; const pick=$('#cfPick').value; const out=(window.__rig?.cf?pick:(Math.random()<0.5?'H':'T')); const mul=out===pick?1.9:0; const win=Math.round(bet*mul*globalMul*(0.5+rtp/2)); if(win>0){ balance+=win; totalWin+=win; streak++; $('#cfMsg').textContent='Win '+fmt(win)} else { totalLoss+=bet; streak=0; $('#cfMsg').textContent='Loss' } level=1+Math.floor(totalWin/5000); updateHUD(); };
+
+  // ===== roulette =====
+  $('#ruSpin').onclick=()=>{ const bet=Number($('#ruBet').value||0); const pick=Number($('#ruNumber').value||-1); if(bet>balance) return toast('Insufficient'); if(pick<0||pick>11) return toast('Pick 0–11'); balance-=bet; const roll=(window.__rig?.ru?pick:Math.floor(Math.random()*12)); const win=(roll===pick)?bet*10:0; if(win){ balance+=Math.round(win*globalMul*(0.5+rtp/2)); totalWin+=win; streak++; $('#ruMsg').textContent='Hit '+roll+'!' } else { totalLoss+=bet; streak=0; $('#ruMsg').textContent='Rolled '+roll } level=1+Math.floor(totalWin/5000); updateHUD(); };
+
+  // ===== dice =====
+  $('#diRoll').onclick=()=>{ const bet=Number($('#diBet').value||0); if(bet>balance) return toast('Insufficient'); balance-=bet; const you=(window.__rig?.di?11:(1+Math.floor(Math.random()*6)))+(window.__rig?.di?11:(1+Math.floor(Math.random()*6))); const house=(1+Math.floor(Math.random()*6))+(1+Math.floor(Math.random()*6)); let win=0; if(you>house) win=Math.round(bet*1.8*globalMul*(0.5+rtp/2)); if(win>0){ balance+=win; totalWin+=win; streak++; $('#diMsg').textContent='Win '+fmt(win)+` (you ${you} vs ${house})` } else if(you===house){ balance+=bet; $('#diMsg').textContent='Push' } else { totalLoss+=bet; streak=0; $('#diMsg').textContent=`Lose (you ${you} vs ${house})` } level=1+Math.floor(totalWin/5000); updateHUD(); };
+
+  // ===== soccer betting =====
+  const sbRows=$('#sbRows'), sbMsg=$('#sbMsg'), sbClock=$('#sbClock');
+  function genFixtures(){ const teams=['Riyadh','Jeddah','Doha','Dubai','Kuwait','Manama','Muscat','Abu Dhabi']; const picks=[]; for(let i=0;i<6;i++){ let a=teams[Math.floor(Math.random()*teams.length)], b=teams[Math.floor(Math.random()*teams.length)]; while(b===a) b=teams[Math.floor(Math.random()*teams.length)]; const o1=(1.6+Math.random()*1.6).toFixed(2), ox=(2.8+Math.random()*1.2).toFixed(2), o2=(1.6+Math.random()*1.6).toFixed(2); picks.push({id:'M'+Date.now()+i, a, b, o1:+o1, ox:+ox, o2:+o2}) } return picks }
+  let fixtures=genFixtures(), slips=[]; let nextSettle=Date.now()+90*1000; // every 90s
+  function renderBook(){ sbRows.innerHTML=''; fixtures.forEach(m=>{ const tr=document.createElement('tr'); tr.innerHTML=`<td>${m.a} vs ${m.b}</td><td><button data-k="1" data-id="${m.id}" class="pill">${m.o1}</button></td><td><button data-k="X" data-id="${m.id}" class="pill">${m.ox}</button></td><td><button data-k="2" data-id="${m.id}" class="pill">${m.o2}</button></td><td><input type="number" min="10" placeholder="Bet" style="width:100px"/></td><td class="sl"></td>`; sbRows.appendChild(tr); const btns=tr.querySelectorAll('button'); btns.forEach(b=>b.onclick=()=>{ const kind=b.dataset.k, odd=kind==='1'?m.o1:kind==='X'?m.ox:m.o2; const amt=Number(tr.querySelector('input').value||0); if(amt<10) return toast('Min 10'); if(amt>balance) return toast('Insufficient'); balance-=amt; const slip={id:'S'+Date.now()+Math.random(),match:m,kind,odd,stake:amt,open:true}; slips.push(slip); tr.querySelector('.sl').textContent=`${kind}@${odd} • ${fmt(amt)}`; updateHUD(); }) }); }
+  function settleAll(){ // pick outcome & settle
+    fixtures.forEach(m=>{ const r=Math.random(); const res=r<0.45?'1':r<0.75?'X':'2'; slips.filter(s=>s.open && s.match.id===m.id).forEach(s=>{ const ret=s.kind===res?Math.round(s.stake*s.odd):0; if(ret>0){ balance+=ret; totalWin+=ret } else { totalLoss+=s.stake } s.open=false; }); });
+    level=1+Math.floor(totalWin/5000); updateHUD(); sbMsg.textContent='Settled! New fixtures.'; fixtures=genFixtures(); renderBook(); nextSettle=Date.now()+90*1000;
+  }
+  $('#sbRefresh').onclick=()=>{ fixtures=genFixtures(); renderBook() };
+  setInterval(()=>{ const left=Math.max(0,Math.ceil((nextSettle-Date.now())/1000)); sbClock.textContent='Next settle: '+left+'s'; if(left===0){ settleAll() } },1000);
+  renderBook();
+
+  // ===== arcade (timing bar mini-game → tickets → cash) =====
+  const cvs=$('#arcCanvas'), ctx=cvs.getContext('2d'); let running=false, pos=0, dir=1, green=[160,280], tickets=0;
+  function drawArc(){ ctx.fillStyle='#04101f'; ctx.fillRect(0,0,cvs.width,cvs.height); // bar
+    ctx.fillStyle='#122a4f'; ctx.fillRect(40,100,360,18);
+    ctx.fillStyle='#1ad65f'; ctx.fillRect(40+green[0],98,green[1]-green[0],22);
+    ctx.fillStyle='#e3e3e3'; ctx.fillRect(40+pos-3,96,6,26);
+    ctx.fillStyle='#6ae3ff'; ctx.font='16px monospace'; ctx.fillText('HIT in green!', 180, 70);
+  }
+  function stepArc(){ if(!running) return; pos+=dir*4; if(pos<0){pos=0;dir=1} if(pos>360){pos=360;dir=-1} drawArc(); requestAnimationFrame(stepArc) }
+  $('#arcStart').onclick=()=>{ if(running) return; pos=0; dir=1; running=true; drawArc(); stepArc(); toast('GO! Press RED to hit') };
+  $('#arcHit').onclick=()=>{ if(!running) return; running=false; const p=pos; const good=(p>=green[0]&&p<=green[1]); const great=(p>=green[0]+30&&p<=green[1]-30); let gain=good? (great?5:2):0; tickets+=gain; document.querySelector('#tickets').textContent = tickets; drawArc(); toast(gain>0?('Tickets +'+gain):'Miss'); };
+  $('#cashTickets').onclick=()=>{ if(tickets<10) return toast('Need 10'); tickets-=10; document.querySelector('#tickets').textContent = tickets; balance+=250; updateHUD(); toast('+250 from tickets') };
+  drawArc();
+
+  // ===== frame loop for toasts =====
+  let last=performance.now(); (function loop(ts){ const dt=(ts-last)/1000; last=ts; if(toast_t>0){ tframe(dt); } requestAnimationFrame(loop) })(performance.now());
+
+  // ===== boot =====
+  updateHUD();
+  bindCheats(); // cheats available for everyone
+})();
+</script>
+</body>
+</html>
